@@ -4,87 +4,301 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Covid-19 Vaccine Responses</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Poppins', sans-serif;
+    :root {
+      --slate: #2f3e50;
+      --teal: #4b7389;
+      --sky: #66a9c9;
+      --paper: #f7f9fb;
+      --high: #ffa000;
+      --low: #b7643f;
+      --dim: #8d0084;
     }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      font-family: 'Lato', sans-serif;
+      color: var(--slate);
+      background: var(--paper);
+    }
+    a { color: var(--teal); }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
       align-items: center;
-      min-height: 100vh;
-      background: linear-gradient(to right, #1e3c72, #2a5298);
-      color: #f0f4f8;
-      text-align: center;
-      padding: 20px;
+      gap: 8px 24px;
+      padding: 8px 20px;
+      color: #fff;
+      background: var(--slate);
     }
-    .container {
-      max-width: 900px;
-      padding: 30px 20px;
-      background-color: rgba(255, 255, 255, 0.05);
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    h1 { font-size: 1.05rem; }
+    nav { display: flex; gap: 6px; }
+    button { font: inherit; cursor: pointer; }
+    button:disabled { cursor: progress; }
+    nav button {
+      padding: 4px 18px;
+      color: inherit;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 6px;
     }
-    h1 {
-      font-size: 2rem;
-      margin-bottom: 12px;
+    nav button[aria-selected="true"] { background: var(--teal); border-color: var(--teal); }
+    main { flex: 1; min-height: 0; position: relative; }
+    .panel { position: absolute; inset: 0; }
+    iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+    /* The overview lies on top of the app, so the app keeps its full size while it loads. */
+    #overview { overflow-y: auto; padding: 32px 24px; background: var(--paper); }
+    .wrap { max-width: 1080px; margin: 0 auto; line-height: 1.55; }
+    .hero {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 32px;
+      align-items: center;
     }
-    h2 {
-      font-size: 1.6rem;
-      margin-bottom: 24px;
-      font-weight: 300;
+    h2 { font-size: 1.9rem; line-height: 1.25; }
+    .authors { margin-top: 12px; font-size: 0.92rem; }
+    sup { font-size: 0.65em; line-height: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .actions button, .actions a {
+      padding: 10px 20px;
+      border: 1px solid var(--slate);
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--slate);
+      background: #fff;
     }
-    .authors {
-      font-size: 1rem;
-      text-align: left;
-      margin-top: 30px;
-      line-height: 1.5;
+    .actions #explore { color: #fff; background: var(--slate); min-width: 230px; }
+    #explore:disabled { opacity: 0.75; }
+    .bar {
+      height: 4px;
+      margin-top: 14px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: #dde5ec;
     }
-    .note {
-      margin-top: 40px;
-      font-style: italic;
-      font-size: 0.9rem;
-      text-align: right;
+    .bar span {
+      display: block;
+      width: 35%;
+      height: 100%;
+      background: var(--sky);
+      animation: slide 1.4s ease-in-out infinite;
     }
-    .spinner {
-      border: 4px solid rgba(255, 255, 255, 0.2);
-      border-left-color: #60a5fa;
-      border-radius: 50%;
-      width: 40px;
-      height: 40px;
-      animation: spin 1s linear infinite;
-      margin: 20px auto;
+    .ready .bar span { width: 100%; animation: none; background: var(--teal); }
+    @keyframes slide {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(290%); }
     }
-    @keyframes spin {
-      100% {
-        transform: rotate(360deg);
-      }
+    #status { margin-top: 6px; font-size: 0.85rem; color: var(--teal); }
+    figure { text-align: center; }
+    canvas { width: 100%; height: 300px; }
+    figcaption { font-size: 0.75rem; opacity: 0.65; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 28px;
     }
+    .card {
+      padding: 16px 18px;
+      background: #fff;
+      border-top: 4px solid var(--teal);
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(47, 62, 80, 0.1);
+      font-size: 0.95rem;
+    }
+    .card h3 { font-size: 1rem; margin-bottom: 4px; }
+    .card.dim { border-color: var(--dim); }
+    .card.high { border-color: var(--high); }
+    details, .foot { margin-top: 20px; font-size: 0.85rem; }
+    summary { cursor: pointer; }
+    ol { padding-left: 20px; margin-top: 8px; }
+    @media (prefers-reduced-motion: reduce) { .bar span { animation: none; } }
   </style>
 </head>
 <body>
-  <div class="container">
+  <header>
     <h1>Covid-19 Vaccine Responses</h1>
-    <h2>You are being redirected to our app in a moment...</h2>
-    <div class="spinner"></div>
+    <nav role="tablist" aria-label="Sections">
+      <button type="button" role="tab" id="tab-overview" aria-controls="overview" aria-selected="true">About</button>
+      <button type="button" role="tab" id="tab-app" aria-controls="app" aria-selected="false">App</button>
+    </nav>
+  </header>
 
-    <script>
-      const appUrl = 'https://ucarlab-covax19-400136930153.us-central1.run.app';    
-      window.setTimeout(function(){
-        window.location.href = appUrl;
-      }, 5000);
-    </script>
+  <main>
+    <section class="panel" id="app" role="tabpanel" aria-labelledby="tab-app" inert>
+      <iframe id="app-frame" title="Covid-19 Vaccine Responses app" allow="clipboard-write; fullscreen"></iframe>
+    </section>
 
-    <div class="authors">
-      <!-- <p><strong>Authors:</strong></p> -->
-      <!-- Add names here -->
-    </div>
+    <section class="panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="wrap">
+        <div class="hero">
+          <div>
+            <h2>Dose-dependent IFN programs in myeloid cells after mRNA and adenovirus COVID-19 vaccination</h2>
+            <p class="authors">
+          Giray Eryilmaz,<sup>1</sup>
+          Yilmaz Yucehan Yazici,<sup>1</sup>
+          Radu Marches,<sup>1</sup>
+          Eleni P. Mimitou,<sup>2</sup>
+          Lisa Kenyon-Pesce,<sup>3</sup>
+          Kim Handrejk,<sup>4,5</sup>
+          Sonia Jangra,<sup>4,5</sup>
+          Michael Schotsaert,<sup>4,5,6,7</sup>
+          Adolfo García-Sastre,<sup>4,5,7,8,9,10</sup>
+          George A. Kuchel,<sup>3</sup>
+          Jacques Banchereau,<sup>1,11</sup>
+          and Duygu Ucar<sup>1,12</sup>
+        </p>
+            <div class="actions">
+              <button type="button" id="explore" disabled>Waking up the app&hellip;</button>
+              <a href="https://doi.org/10.1172/jci.insight.199245" target="_blank" rel="noopener">Paper</a>
+              <a href="https://github.com/UcarLab/Covid19VaccineResponses" target="_blank" rel="noopener">GitHub</a>
+            </div>
+            <div class="bar" aria-hidden="true"><span></span></div>
+            <p id="status" role="status">Have a read while it starts.</p>
+          </div>
+          <figure>
+            <canvas id="cells" aria-hidden="true"></canvas>
+            <figcaption>Illustration of myeloid cells settling into three interferon states (not study data)</figcaption>
+          </figure>
+        </div>
 
-    <p class="note">Open an issue or contact Giray for app related queries at: giraynaim.eryilmaz@jax.org</p>
-  </div>
+        <div class="cards">
+          <div class="card">
+            <h3>The study</h3>
+            <p>31 adults with no prior SARS-CoV-2 exposure, followed over time after BNT162b2, mRNA-1273 or Ad26.COV2.S, with plasma cytokines, antibody titers and single-cell multiomics.</p>
+          </div>
+          <div class="card dim">
+            <h3>ISG-dim: the first mRNA dose</h3>
+            <p>A transient state in about 10% of myeloid cells, 1&ndash;2 days after priming. IFN-&alpha; alone reproduces it in monocytes.</p>
+          </div>
+          <div class="card high">
+            <h3>ISG-high: boost, or one Ad26 dose</h3>
+            <p>A much stronger interferon program. Reproducing it takes both IFN-&alpha; and IFN-&gamma;.</p>
+          </div>
+        </div>
+
+        <p class="foot"><em>JCI Insight.</em> 2026;11(4):e199245. Funded by NIH grants AI142086, U19 AI135972, U01 AI165452, R01 AI160706, and P30 AG067988.</p>
+        <p class="foot">Open an issue or contact Giray for app related queries at:
+          <a href="mailto:giraynaim.eryilmaz@jax.org">giraynaim.eryilmaz@jax.org</a></p>
+        <details>
+          <summary>Author affiliations</summary>
+          <ol class="affiliations">
+          <li>The Jackson Laboratory for Genomic Medicine, Farmington, Connecticut, USA.</li>
+          <li>Immunai, New York, New York, USA.</li>
+          <li>UConn Center on Aging, UConn Health, Farmington, Connecticut, USA.</li>
+          <li>Department of Microbiology, Icahn School of Medicine at Mount Sinai, New York, New York, USA.</li>
+          <li>Global Health and Emerging Pathogens Institute, Icahn School of Medicine at Mount Sinai.</li>
+          <li>Marc and Jennifer Lipschultz Precision Immunology Institute, Icahn School of Medicine at Mount Sinai.</li>
+          <li>Icahn Genomics Institute, Icahn School of Medicine at Mount Sinai.</li>
+          <li>Department of Medicine, Division of Infectious Diseases, Icahn School of Medicine at Mount Sinai.</li>
+          <li>The Tisch Cancer Center, Icahn School of Medicine at Mount Sinai.</li>
+          <li>Department of Pathology, Molecular and Cell-Based Medicine, Icahn School of Medicine at Mount Sinai.</li>
+          <li>Immunoledge LLC, Montclair, New Jersey, USA.</li>
+          <li>Department of Genetics and Genome Sciences, University of Connecticut Health Center, Farmington, Connecticut, USA.</li>
+        </ol>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const frame = document.getElementById('app-frame');
+    const overview = document.getElementById('overview');
+    const app = document.getElementById('app');
+    const explore = document.getElementById('explore');
+    const status = document.getElementById('status');
+
+    const slow = window.setTimeout(function () {
+      status.textContent = 'Still starting. If nothing changes, try reloading the page.';
+    }, 45000);
+    frame.addEventListener('load', function () {
+      window.clearTimeout(slow);
+      document.body.classList.add('ready');
+      explore.disabled = false;
+      explore.textContent = 'Explore the data \u2192';
+      status.textContent = 'The app is ready when you are.';
+    });
+    // Set here, after the listener, so the load event cannot be missed.
+    frame.src = 'https://ucarlab-covax19-400136930153.us-central1.run.app';
+
+    const tabs = document.querySelectorAll('[role="tab"]');
+    function show(name) {
+      tabs.forEach(function (tab) {
+        tab.setAttribute('aria-selected', String(tab.getAttribute('aria-controls') === name));
+      });
+      overview.hidden = name !== 'overview';
+      app.inert = name !== 'app';
+    }
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        show(tab.getAttribute('aria-controls'));
+      });
+    });
+    explore.addEventListener('click', function () { show('app'); });
+
+    // Dots drift from a random scatter into three groups.
+    const canvas = document.getElementById('cells');
+    const ctx = canvas.getContext('2d');
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const groups = [
+      { x: 0.24, y: 0.55, r: 0.17, n: 420, color: '#b7643f', label: 'ISG-low' },
+      { x: 0.52, y: 0.48, r: 0.08, n: 90, color: '#8d0084', label: 'ISG-dim' },
+      { x: 0.77, y: 0.42, r: 0.13, n: 260, color: '#ffa000', label: 'ISG-high' }
+    ];
+    const dots = [];
+    groups.forEach(function (g) {
+      for (let i = 0; i < g.n; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.sqrt(Math.random()) * g.r;
+        dots.push({
+          g: g, sx: Math.random(), sy: Math.random(),
+          dx: Math.cos(angle) * dist, dy: Math.sin(angle) * dist * 1.6,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    });
+    let start;
+    function draw(now) {
+      start = start || now;
+      const t = still ? 1 : Math.min((now - start) / 6000, 1);
+      const ease = t * t * (3 - 2 * t);
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const ratio = window.devicePixelRatio || 1;
+      if (w && h) {
+        if (canvas.width !== Math.round(w * ratio)) {
+          canvas.width = Math.round(w * ratio);
+          canvas.height = Math.round(h * ratio);
+        }
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        ctx.globalAlpha = 0.7;
+        dots.forEach(function (d) {
+          const wobble = still ? 0 : Math.sin(now / 900 + d.phase) * 2;
+          const x = (d.sx + (d.g.x + d.dx - d.sx) * ease) * w + wobble;
+          const y = (d.sy + (d.g.y + d.dy - d.sy) * ease) * h + wobble;
+          ctx.fillStyle = d.g.color;
+          ctx.beginPath();
+          ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = ease;
+        ctx.font = '700 13px Lato, sans-serif';
+        ctx.textAlign = 'center';
+        groups.forEach(function (g) {
+          ctx.fillStyle = g.color;
+          ctx.fillText(g.label, g.x * w, h - 12);
+        });
+      }
+      if (!still) window.requestAnimationFrame(draw);
+    }
+    window.requestAnimationFrame(draw);
+  </script>
 </body>
 </html>
